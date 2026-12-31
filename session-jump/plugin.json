@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "sergical.session-jump",
+	"version": "0.1.0",
+	"title": "Session jump",
+	"description": "Command+1 to 9 opens the first nine sessions of the coding app's sidebar, in the order it shows them. Hold Command to see the numbers.",
+	"icon": "keyboard",
+	"requires": ["pi.coding", "pi.sessions"]
+}
