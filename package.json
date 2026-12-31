@@ -2,7 +2,7 @@
 	"name": "sergical-pi-roam-plugins",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Plugins for Pi Roam: Command+1 to 9 opens the sessions in the sidebar.",
+	"description": "Plugins for Pi Roam: jump between sessions and find text in the current conversation.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
@@ -14,7 +14,8 @@
 	},
 	"chord": {
 		"plugins": [
-			"session-jump"
+			"session-jump",
+			"find"
 		]
 	},
 	"peerDependencies": {

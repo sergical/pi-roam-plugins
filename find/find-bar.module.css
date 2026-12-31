@@ -1,0 +1,75 @@
+/* First in the transcript's column, not over its first line or the next pane. */
+.bar {
+	order: -1;
+	align-self: flex-end;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	flex: none;
+	inline-size: min(23rem, 100% - 24px);
+	margin: 8px 12px 0;
+	padding: 4px;
+	border: 1px solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-large);
+	background: var(--semantic-color-background-surface);
+	box-shadow: var(--semantic-shadow-popup);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.field {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1;
+	min-inline-size: 0;
+	padding-inline: 8px;
+	margin-inline-end: 4px;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-canvas);
+	color: var(--semantic-color-text-secondary);
+}
+
+.field:focus-within {
+	outline: 1px solid var(--semantic-color-focus-ring);
+}
+
+.field input {
+	appearance: none;
+	min-inline-size: 0;
+	block-size: 32px;
+	flex: 1;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: inherit;
+	touch-action: manipulation;
+}
+
+.field input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.field output {
+	white-space: nowrap;
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+	.field input {
+		block-size: 44px;
+		font-size: 16px;
+	}
+	.bar button {
+		min-inline-size: 44px;
+		min-block-size: 44px;
+	}
+}
+
+::highlight(sergical-find) {
+	color: var(--primitive-color-graphite-900);
+	background-color: var(--primitive-color-cream-yellow-200);
+}

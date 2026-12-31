@@ -5,6 +5,7 @@ Plugins for [Pi Roam](https://pi.dev/roam). One folder each.
 | Plugin | What it does |
 | --- | --- |
 | [session-jump](session-jump) | Command+1 to 9 opens the first nine sessions in the sidebar. Hold Command to see the numbers. |
+| [find](find) | Command+F finds text in the current conversation, including earlier messages. Enter and Shift+Enter move between matches. |
 
 ## Install
 
@@ -24,6 +25,6 @@ npm run check
 npm test
 ```
 
-The test opens a real Pi in Chrome or Chromium. `CHROMIUM_BIN` names one it doesn't find by itself.
+The tests open a real Pi in Chrome or Chromium. `CHROMIUM_BIN` names one it doesn't find by itself.
 
 [MIT](LICENSE)

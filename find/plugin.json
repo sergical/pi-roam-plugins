@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "sergical.find",
+	"version": "0.1.0",
+	"title": "Find in conversation",
+	"description": "Press Command+F (Ctrl+F off a Mac) to find text in this chat, including earlier messages.",
+	"icon": "search",
+	"requires": ["pi.layout", "pi.sessions", "pi.transcript"]
+}
