@@ -73,7 +73,8 @@ it("keeps the saved Session defaults model when Enter is pressed with no search"
 it("keeps keyboard navigation through pinning and unpinning, then returns to the message", async (t) => {
 	const { page, browser, account, newSession, openPicker } = await pickerPage(t);
 	await account("Work");
-	await page.open(await newSession());
+	const session = await newSession();
+	await page.open(session);
 	const press = async (key: string, code: string, windowsVirtualKeyCode: number) => {
 		for (const type of ["keyDown", "keyUp"])
 			await browser.call("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode });
@@ -108,6 +109,16 @@ it("keeps keyboard navigation through pinning and unpinning, then returns to the
 	await browser.enter();
 	await browser.wait("document.querySelector('[data-providers-group] [aria-expanded=true]')");
 	await browser.click(trigger);
+	await browser.wait(`!document.querySelector('${search}')`);
+	assert.ok(await browser.evaluate(composerFocused));
+
+	// A narrow desktop opens the sheet, but typing should still search without a second click.
+	await browser.size({ ...DESKTOP, width: 720 });
+	await page.open(session);
+	await openPicker();
+	await browser.call("Input.insertText", { text: "thinking" });
+	assert.equal(await browser.evaluate(`document.querySelector('${search}').value`), "thinking");
+	await browser.escape();
 	await browser.wait(`!document.querySelector('${search}')`);
 	assert.ok(await browser.evaluate(composerFocused));
 	assert.deepEqual(browser.errors, []);
@@ -152,6 +163,8 @@ it("pins one account's model across visits and searches collapsed accounts", asy
 	await page.open(session);
 	await browser.click(trigger);
 	await browser.wait(`document.querySelector('${model}[aria-label*="Work"]')`);
+	assert.ok(await browser.evaluate(`!document.querySelector('${search}:focus')`));
+	await browser.click(`${group(personal)} [aria-expanded=false]`);
 	assert.ok(await browser.evaluate(`document.querySelector('${group(personal)} ${model}[aria-current=true]')!==null`));
 	await browser.click('[aria-pressed=true][aria-label*="Work"]');
 	await browser.wait(`!document.querySelector('${model}[aria-label*="Work"]')`);

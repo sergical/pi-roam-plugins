@@ -1,7 +1,14 @@
 import { BUILT_IN_PROVIDERS, builtInKindOf, type ProviderRows } from "@earendil-works/pi-roam/v1/providers";
-import { CheckIcon, ChevronRightIcon, ExpandMoreIcon, SearchIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import {
+	CheckIcon,
+	ChevronRightIcon,
+	ExpandMoreIcon,
+	SearchIcon,
+	useMessages,
+	useNarrowViewport,
+} from "@earendil-works/pi-roam/v1/web";
 import { ProviderMark } from "@earendil-works/pi-roam/v1/web/providers";
-import { type KeyboardEvent, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { messages } from "./messages.ts";
 import styles from "./model-picker.module.css";
 import { type ModelKey, sameModel, useFavoriteModels } from "./use-favorite-models.ts";
@@ -81,13 +88,19 @@ export function ProviderList({ models, value, onPick, onNone, onAdd, returnFocus
 	const { t } = useMessages(messages);
 	const { favorites, editable, failed, toggleFavorite } = useFavoriteModels();
 	const catalog = useMemo(() => providerCatalog(models, value), [models, value]);
-	const [expanded, setExpanded] = useState(() => {
-		const provider = catalog.length === 1 ? catalog[0]?.account.provider : value?.provider;
-		return new Set(provider ? [provider] : []);
-	});
+	const [expanded, setExpanded] = useState(
+		() => new Set(catalog.length === 1 ? catalog.map((group) => group.account.provider) : []),
+	);
 	const [query, setQuery] = useState("");
 	const search = useRef<HTMLInputElement>(null);
 	const list = useRef<HTMLDivElement>(null);
+	const narrow = useNarrowViewport();
+	useEffect(() => {
+		// The sheet focuses its frame. Let desktop users type immediately without opening a touch keyboard.
+		if (!narrow || matchMedia("(pointer: coarse)").matches) return;
+		const frame = requestAnimationFrame(() => search.current?.focus({ preventScroll: true }));
+		return () => cancelAnimationFrame(frame);
+	}, [narrow]);
 	const terms = query.trim().split(/\s+/).map(searchable).filter(Boolean);
 	const searching = terms.length > 0;
 	const groups = searching
