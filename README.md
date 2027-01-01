@@ -1,6 +1,4 @@
-# Pi Roam plugins
-
-Three plugins for [Pi Roam](https://pi.dev/roam). Use Ctrl instead of Command on Windows and Linux.
+# [Pi Roam](https://pi.dev/roam) plugins
 
 | Plugin | What it does |
 | --- | --- |
@@ -16,7 +14,7 @@ In Pi Roam 1.12 or newer, open **Plugins**, press **Add plugin** and enter:
 git:github.com/sergical/pi-roam-plugins
 ```
 
-This adds all three plugins. You can turn off any of them on the same page.
+This installs all plugins in the repository. You can turn off individual plugins on the same page.
 
 Model picker replaces Pi’s built-in picker. If you use another picker replacement, turn it off before adding this bundle.
 
