@@ -145,6 +145,38 @@ it(
 	},
 );
 
+it("keeps the reader's place when new messages arrive during Find", { timeout: 60_000 }, async (t) => {
+	const { page, context, session, browser, server } = await setup(t, []);
+	await (await server.client(page.as, context)).root(async (ctx) => {
+		const feed = withTicks(await ctx.get(AgentConversation, { session, conversation: ROOT_MAIN }), "send")!;
+		const send = (text: string) =>
+			feed.submit({ parts: [text], whenBusy: "steer", requestId: uuidv7(), to: "people" }, ctx);
+		await send("Review the checklist.");
+		for (let i = 1; i <= 50; i++) await send(`Item ${i} passed.`);
+		await page.open("/?app=pi.coding.app");
+		await browser.click(`[data-coding-item="${session}"] a`);
+		await browser.wait(`document.querySelector('[data-transcript]')?.innerText.includes('Item 50')`);
+		await browser.click("[data-message]");
+		await find(browser, "checklist");
+		await visibleMatch(browser, "1 of 1", "checklist");
+
+		const list = `document.querySelector('[data-transcript-scroller]')`;
+		await browser.evaluate(`${list}.scrollTop = (${list}.scrollHeight - ${list}.clientHeight) / 2`);
+		await browser.wait(`${active}.getBoundingClientRect().bottom < ${list}.getBoundingClientRect().top`);
+		const reading = await browser.evaluate(`${list}.scrollTop`);
+		// Keep reading across a conversation window rollover as well as the new hit.
+		for (let i = 51; i <= 110; i++) await send(`Item ${i} passed.`);
+		await send("Updated the checklist.");
+		await browser.wait(`document.querySelector("search output")?.textContent === "1 of 2"`);
+		await browser.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+		assert.equal(await browser.evaluate(`${list}.scrollTop`), reading);
+		await browser.enter();
+		await visibleMatch(browser, "2 of 2", "checklist");
+	}, context);
+	assert.deepEqual(browser.errors, []);
+	assert.deepEqual(server.errors, []);
+});
+
 it("searches only the focused chat and leaves Files and Terminals alone", { timeout: 60_000 }, async (t) => {
 	const { page, session, browser, server, createSession } = await setup(t, [
 		"The rollout schedule looks good.",

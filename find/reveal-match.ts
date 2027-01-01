@@ -61,16 +61,20 @@ export function revealMatch(
 	function schedule() {
 		if (!frame) frame = requestAnimationFrame(show);
 	}
+	function holdPosition() {
+		if (requested) return;
+		requested = true;
+		list.dataset.restoring = "sergical-find";
+	}
 	function show() {
 		frame = 0;
 		// Never take over a browser Back/Forward restoration already in progress.
-		if (list.dataset.restoring !== undefined && list.dataset.restoring !== "sergical-find") return;
+		if (list.dataset.restoring !== "sergical-find") requested = false;
+		if (!requested && (list.dataset.restoring !== undefined || list.dataset.scrollWanted !== undefined)) return;
 		const row = list.querySelector<HTMLElement>(`[data-scroll-anchor="${anchor}"]`);
 		if (!row) {
 			if (list.dataset.scrollWanted === undefined) {
-				// Keep Pi from pinning the list back to the latest message while the row loads.
-				requested = true;
-				list.dataset.restoring = "sergical-find";
+				holdPosition();
 				list.dataset.scrollWanted = anchor;
 			}
 			return;
@@ -88,10 +92,13 @@ export function revealMatch(
 		if (!rect.height) return;
 		const view = list.getBoundingClientRect();
 		if (rect.top < view.top + 32 || rect.bottom > view.bottom - 32) {
+			// Even a drawn row needs a restoration frame: a streaming answer can pin the list back to its end.
+			const firstMove = !requested;
+			holdPosition();
 			list.scrollTop += rect.top - view.top + (rect.height - view.height) / 2;
 			// Offscreen rows use content-visibility and Show more grows over several frames. The first scroll
 			// can stop at the old end; finish once the line itself is in view.
-			if (rect.height <= view.height && (rect.top < view.top || rect.bottom > view.bottom)) {
+			if (firstMove || (rect.height <= view.height && (rect.top < view.top || rect.bottom > view.bottom))) {
 				schedule();
 				return;
 			}
@@ -113,7 +120,7 @@ export function revealMatch(
 		characterData: true,
 		subtree: true,
 		attributes: true,
-		attributeFilter: ["data-scroll-wanted-at", "data-restoring", "aria-expanded"],
+		attributeFilter: ["data-scroll-wanted", "data-scroll-wanted-at", "data-restoring", "aria-expanded"],
 	});
 	schedule();
 	return () => {

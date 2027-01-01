@@ -2,7 +2,7 @@ import { IconButton } from "@earendil-works/elanor-react";
 import { CloseIcon, ExpandLessIcon, ExpandMoreIcon, SearchIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { SessionPartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type RefObject, useEffect, useEffectEvent, useLayoutEffect, useMemo, useState } from "react";
-import { type ConversationMatch, findMatches, useConversationText } from "./conversation-text.ts";
+import { type ConversationMatch, findMatches, findPattern, useConversationText } from "./conversation-text.ts";
 import styles from "./find-bar.module.css";
 import { messages } from "./messages.ts";
 import { revealMatch } from "./reveal-match.ts";
@@ -19,12 +19,16 @@ export function FindBar(props: FindProps) {
 	const { t } = useMessages(messages);
 	const [query, setQuery] = useState("");
 	const [selection, setSelection] = useState({ index: 0 });
-	const [hidden, setHidden] = useState<ConversationMatch>();
+	const [revealed, setRevealed] = useState<ConversationMatch & { selection: typeof selection; hidden?: boolean }>();
 	const history = useConversationText(props, !!query);
-	const { matches, pattern } = useMemo(() => findMatches(history.messages, query), [history.messages, query]);
-	// Don't scroll to a recent hit only to jump again when the first page arrives.
+	const pattern = useMemo(() => findPattern(query), [query]);
+	const matches = useMemo(() => findMatches(history.messages, pattern), [history.messages, pattern]);
+	// When Pi trims its live window, keep the same hit while older pages reload, not a temporary recent hit.
+	const previous = revealed?.selection === selection ? revealed : undefined;
 	const count = history.loading ? 0 : matches.length;
-	const current = matches[selection.index];
+	const current = history.loading ? previous : matches[selection.index];
+	const entry = current?.entry;
+	const occurrence = current?.occurrence;
 	const dismiss = useEffectEvent(() => close(false));
 	useLayoutEffect(() => {
 		// The command menu restores composer focus in its own cleanup. Focus Find after that cleanup.
@@ -39,13 +43,15 @@ export function FindBar(props: FindProps) {
 		document.addEventListener("focusin", changedPane);
 		return () => document.removeEventListener("focusin", changedPane);
 	}, [input, transcript]);
+	// New messages can change the count without changing the selected hit. Leave the reader where they scrolled.
 	useEffect(() => {
-		const match = matches[selection.index];
-		if (count && match) return revealMatch(transcript, pattern, match, () => setHidden(match));
-	}, [transcript, matches, pattern, selection, count]);
+		if (!pattern || entry === undefined || occurrence === undefined) return;
+		const match = { entry, occurrence, selection };
+		setRevealed(match);
+		return revealMatch(transcript, pattern, match, () => setRevealed({ ...match, hidden: true }));
+	}, [transcript, entry, occurrence, pattern, selection]);
 	function step(by: number) {
 		if (!count) return;
-		setHidden(undefined);
 		// A fresh selection lets Enter bring even a lone hit back after scrolling away.
 		setSelection(({ index }) => ({ index: (index + count + by) % count }));
 	}
@@ -54,7 +60,8 @@ export function FindBar(props: FindProps) {
 		if (history.failed) return t("failed");
 		if (history.loading) return t("loading");
 		if (!current) return t("none");
-		return current === hidden ? t("hidden") : t("position", selection.index + 1, count);
+		if (previous?.hidden && previous.entry === entry && previous.occurrence === occurrence) return t("hidden");
+		return t("position", selection.index + 1, count);
 	}
 	return (
 		<search

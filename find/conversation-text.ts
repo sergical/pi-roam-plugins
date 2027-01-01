@@ -115,13 +115,17 @@ export function useConversationText({ session, conversation }: SessionPartProps,
 export type ConversationMatch = { entry: EntryId; occurrence: number };
 
 /** Literal find with Unicode case folding. Offsets in a rendered row remain UTF-16 offsets. */
-export function findMatches(messages: readonly Message[], query: string) {
-	const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
+export function findPattern(query: string) {
+	return query ? new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu") : undefined;
+}
+
+/** Count occurrences independently within each message, in conversation order. */
+export function findMatches(messages: readonly Message[], pattern: RegExp | undefined) {
 	const matches: ConversationMatch[] = [];
-	if (query)
-		for (const { entry, text } of messages) {
-			let occurrence = 0;
-			for (const _ of text.matchAll(pattern)) matches.push({ entry, occurrence: occurrence++ });
-		}
-	return { pattern, matches };
+	if (!pattern) return matches;
+	for (const { entry, text } of messages) {
+		let occurrence = 0;
+		for (const _ of text.matchAll(pattern)) matches.push({ entry, occurrence: occurrence++ });
+	}
+	return matches;
 }
