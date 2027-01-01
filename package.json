@@ -2,7 +2,7 @@
 	"name": "sergical-pi-roam-plugins",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Plugins for Pi Roam: jump between sessions and find text in the current conversation.",
+	"description": "Session shortcuts, in-conversation search and a model picker with per-account favorites for Pi Roam.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
@@ -15,7 +15,8 @@
 	"chord": {
 		"plugins": [
 			"session-jump",
-			"find"
+			"find",
+			"model-picker"
 		]
 	},
 	"peerDependencies": {

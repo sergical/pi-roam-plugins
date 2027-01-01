@@ -1,0 +1,223 @@
+.field,
+.trigger,
+.heading,
+.choose,
+.favorites,
+.search,
+.row,
+.star {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-inline-size: 0;
+}
+.field,
+.trigger,
+.thinking {
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	inline-size: auto;
+}
+.trigger {
+	font: var(--semantic-typography-ui-secondary);
+	flex: 0 1000 auto;
+	gap: 4px;
+	color: var(--semantic-color-text-primary);
+}
+button.trigger,
+.panel button {
+	font: inherit;
+	border: none;
+	background: transparent;
+	color: inherit;
+	border-radius: 8px;
+	text-align: start;
+	padding: 0;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+button.trigger {
+	font: var(--semantic-typography-ui-secondary);
+	padding: 5px 8px;
+}
+button.trigger[data-variant="field"] {
+	border: 1px solid var(--semantic-color-border-primary);
+	min-block-size: 36px;
+}
+.truncate,
+.detail,
+.caption {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-inline-size: 0;
+}
+.detail,
+.caption,
+.count,
+.favorites,
+.empty,
+.search,
+.panel .star {
+	color: var(--semantic-color-text-secondary);
+}
+.detail {
+	flex-shrink: 1000;
+}
+@container (inline-size <= 40rem) {
+	.trigger[data-variant="ghost"] .detail {
+		display: none;
+	}
+}
+.panel {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+	--row-height: 36px;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-primary);
+	display: flex;
+	flex-direction: column;
+	max-block-size: min(
+		29rem,
+		calc(var(--available-height, 100dvh) - 16px),
+		calc((100dvh - var(--drawer-keyboard-inset, 0px)) * 0.65)
+	);
+}
+.panel svg,
+.trigger svg {
+	flex: none;
+}
+.search {
+	padding: 0 10px;
+	border-block-end: 1px solid var(--semantic-color-border-secondary);
+	min-block-size: 42px;
+}
+.search input {
+	min-inline-size: 0;
+	flex: 1;
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	color: var(--semantic-color-text-primary);
+	outline: none;
+}
+.search:focus-within {
+	border-color: var(--semantic-color-focus-ring);
+}
+.search input::placeholder {
+	color: var(--semantic-color-text-secondary);
+}
+.list {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-block: 4px;
+}
+.panel .heading,
+.favorites {
+	padding: 0 10px;
+	min-block-size: calc(var(--row-height) + 4px);
+	inline-size: 100%;
+	font-weight: 550;
+}
+.heading svg,
+.choose svg {
+	width: 16px;
+	height: 16px;
+}
+.initial {
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	flex: none;
+	font-size: 12px;
+	border-radius: 4px;
+	background: var(--semantic-color-background-fill-secondary);
+}
+.count,
+.caption,
+.favorites {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+.count {
+	margin-inline-start: auto;
+	font-weight: 400;
+}
+.pinned {
+	padding-block-end: 5px;
+	margin-block-end: 4px;
+	border-block-end: 1px solid var(--semantic-color-border-secondary);
+}
+.favorites {
+	min-block-size: 30px;
+}
+.row {
+	gap: 0;
+	border-radius: 8px;
+}
+.row[data-current="true"] {
+	background: var(--semantic-color-background-fill-selected);
+}
+.panel .choose {
+	flex: 1;
+	min-block-size: var(--row-height);
+	padding-inline: 34px 4px;
+}
+.pinned .choose {
+	padding-inline-start: 10px;
+}
+.caption {
+	max-inline-size: 43%;
+	flex-shrink: 2;
+}
+.choose svg:last-child {
+	margin-inline-start: auto;
+}
+.panel .star {
+	flex: none;
+	justify-content: center;
+	width: var(--row-height);
+	height: var(--row-height);
+}
+.panel .star[aria-pressed="true"] {
+	color: var(--semantic-color-text-warning);
+}
+@media (hover: hover) and (pointer: fine) {
+	button.trigger:hover,
+	.panel button:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+	.panel .star:hover {
+		color: var(--semantic-color-text-warning);
+	}
+}
+.panel button:focus-visible,
+button.trigger:focus-visible {
+	outline: 2px solid var(--semantic-color-focus-ring);
+	outline-offset: -2px;
+}
+.empty,
+.error {
+	padding: 12px 10px;
+}
+.error {
+	color: var(--semantic-color-text-negative);
+}
+@media (pointer: coarse), (max-width: 600px) {
+	.panel {
+		--row-height: 44px;
+	}
+	.search input {
+		font-size: 16px;
+	}
+	.search {
+		min-block-size: 48px;
+	}
+	button.trigger {
+		min-block-size: 44px;
+	}
+}
