@@ -19,14 +19,15 @@
 	inline-size: auto;
 }
 .trigger {
-	font: var(--semantic-typography-ui-secondary);
 	flex: 0 1000 auto;
 	gap: 4px;
 	color: var(--semantic-color-text-primary);
 }
-button.trigger,
 .panel button {
 	font: inherit;
+}
+button.trigger,
+.panel button {
 	border: none;
 	background: transparent;
 	color: inherit;
@@ -37,8 +38,15 @@ button.trigger,
 	touch-action: manipulation;
 }
 button.trigger {
-	font: var(--semantic-typography-ui-secondary);
 	padding: 5px 8px;
+}
+.trigger,
+.thinking[data-variant="ghost"] {
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: var(--semantic-typography-ui-secondary-letter-spacing);
+}
+.trigger[data-variant="ghost"] {
+	padding: 1px var(--semantic-dimension-space-control-padding-inline-small);
 }
 button.trigger[data-variant="field"] {
 	border: 1px solid var(--semantic-color-border-primary);
@@ -160,7 +168,7 @@ button.trigger[data-variant="field"] {
 	border-radius: 8px;
 }
 .row[data-current="true"] {
-	background: var(--semantic-color-background-fill-selected);
+	background: var(--semantic-color-background-fill-secondary);
 }
 .panel .choose {
 	flex: 1;
@@ -195,6 +203,7 @@ button.trigger[data-variant="field"] {
 		color: var(--semantic-color-text-warning);
 	}
 }
+.list:not(:focus-within) [data-first-result],
 .panel button:focus-visible,
 button.trigger:focus-visible {
 	outline: 2px solid var(--semantic-color-focus-ring);
@@ -217,7 +226,8 @@ button.trigger:focus-visible {
 	.search {
 		min-block-size: 48px;
 	}
-	button.trigger {
+	.trigger,
+	.thinking[data-variant="ghost"] {
 		min-block-size: 44px;
 	}
 }

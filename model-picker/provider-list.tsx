@@ -1,7 +1,7 @@
 import { BUILT_IN_PROVIDERS, builtInKindOf, type ProviderRows } from "@earendil-works/pi-roam/v1/providers";
 import { CheckIcon, ChevronRightIcon, ExpandMoreIcon, SearchIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { ProviderMark } from "@earendil-works/pi-roam/v1/web/providers";
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { messages } from "./messages.ts";
 import styles from "./model-picker.module.css";
 import { type ModelKey, sameModel, useFavoriteModels } from "./use-favorite-models.ts";
@@ -74,23 +74,20 @@ type ProviderListProps = {
 	onPick: (key: ModelKey) => void;
 	onNone: (() => void) | undefined;
 	onAdd: (() => void) | undefined;
+	returnFocus: (() => void) | undefined;
 };
 
-export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderListProps) {
+export function ProviderList({ models, value, onPick, onNone, onAdd, returnFocus }: ProviderListProps) {
 	const { t } = useMessages(messages);
 	const { favorites, editable, failed, toggleFavorite } = useFavoriteModels();
 	const catalog = useMemo(() => providerCatalog(models, value), [models, value]);
-	const [expanded, setExpanded] = useState(
-		() => new Set(catalog.length === 1 ? catalog.map((group) => group.account.provider) : []),
-	);
+	const [expanded, setExpanded] = useState(() => {
+		const provider = catalog.length === 1 ? catalog[0]?.account.provider : value?.provider;
+		return new Set(provider ? [provider] : []);
+	});
 	const [query, setQuery] = useState("");
 	const search = useRef<HTMLInputElement>(null);
 	const list = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		if (matchMedia("(pointer: coarse)").matches) return;
-		const frame = requestAnimationFrame(() => search.current?.focus({ preventScroll: true }));
-		return () => cancelAnimationFrame(frame);
-	}, []);
 	const terms = query.trim().split(/\s+/).map(searchable).filter(Boolean);
 	const searching = terms.length > 0;
 	const groups = searching
@@ -103,6 +100,7 @@ export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderL
 				}))
 				.filter((group) => group.entries.length)
 		: catalog;
+	const firstResult = searching ? groups[0]?.entries[0] : undefined;
 	const pinned = searching
 		? []
 		: favorites.flatMap(
@@ -112,24 +110,30 @@ export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderL
 						?.entries.find((entry) => sameModel(entry.key, key)) ?? [],
 			);
 
-	function navigate(event: KeyboardEvent) {
-		if (event.nativeEvent.isComposing || !list.current) return;
-		const target = event.target;
-		if (event.key === "Enter" && target === search.current) {
-			event.preventDefault();
-			list.current.querySelector<HTMLButtonElement>(searching ? "[data-providers-model]" : "[data-choice]")?.click();
-			return;
-		}
-		if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-		event.preventDefault();
+	function moveFocus(target: EventTarget, step: 1 | -1) {
+		if (!list.current) return;
 		const choices = Array.from(list.current.querySelectorAll<HTMLButtonElement>("[data-choice]"));
 		const index = choices.findIndex((button) => button === target || button.nextElementSibling === target);
-		const next = index + (event.key === "ArrowDown" ? 1 : -1);
+		const next = index + step;
 		if (next < 0) search.current?.focus();
 		else choices[next]?.focus();
 	}
 
-	function modelRow({ account, info, key }: ModelEntry, pin = false) {
+	function navigate(event: KeyboardEvent) {
+		if (event.nativeEvent.isComposing) return;
+		if (event.key === "Escape" && returnFocus) queueMicrotask(returnFocus);
+		if (event.key === "Enter" && event.target === search.current) {
+			event.preventDefault();
+			if (firstResult) onPick(firstResult.key);
+		}
+		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+			event.preventDefault();
+			moveFocus(event.target, event.key === "ArrowDown" ? 1 : -1);
+		}
+	}
+
+	function modelRow(entry: ModelEntry, pin = false) {
+		const { account, info, key } = entry;
 		const selected = sameModel(key, value);
 		const saved = favorites.some((item) => sameModel(item, key));
 		const label = `${info.name} (${account.name})`;
@@ -139,6 +143,7 @@ export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderL
 					type="button"
 					data-choice=""
 					data-providers-model={info.model}
+					data-first-result={entry === firstResult ? "" : undefined}
 					className={styles.choose}
 					aria-label={label}
 					title={`${account.name} · ${info.model}`}
@@ -155,8 +160,12 @@ export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderL
 					className={styles.star}
 					aria-label={t("favorite", label)}
 					aria-pressed={saved}
-					disabled={!editable}
-					onClick={() => void toggleFavorite(key)}
+					aria-disabled={!editable}
+					onClick={(event) => {
+						if (pin && editable && event.currentTarget === document.activeElement)
+							moveFocus(event.currentTarget, 1);
+						void toggleFavorite(key);
+					}}
 				>
 					<StarIcon filled={saved} />
 				</button>
@@ -240,7 +249,7 @@ export function ProviderList({ models, value, onPick, onNone, onAdd }: ProviderL
 				})}
 				{!groups.length && <div className={styles.empty}>{t(searching ? "missing" : "empty")}</div>}
 				{!catalog.length && onAdd && (
-					<button type="button" className={styles.heading} onClick={onAdd}>
+					<button type="button" className={styles.heading} data-choice="" onClick={onAdd}>
 						{t("add")}
 					</button>
 				)}

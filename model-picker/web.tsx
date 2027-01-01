@@ -41,8 +41,8 @@ function FavoriteModelPicker({
 	useImperativeHandle(models && onChange ? ref : undefined, () => ({ open: () => button.current?.click() }), []);
 	if (!models)
 		return (
-			<span className={styles.truncate} data-providers-picker="loading">
-				{t("loading")}
+			<span className={styles.trigger} data-variant={variant} data-providers-picker="loading">
+				<span className={styles.truncate}>{t("loading")}</span>
 			</span>
 		);
 	const account = models.find((row) => row.provider === value?.provider);
@@ -67,6 +67,9 @@ function FavoriteModelPicker({
 					type="button"
 					data-providers-model-trigger=""
 					data-providers-picker="pick"
+					onClick={(event) => {
+						if (returnFocus && event.currentTarget.ariaExpanded === "true") queueMicrotask(returnFocus);
+					}}
 					title={label}
 					aria-label={`${t("model")}: ${label}`}
 					className={styles.trigger}
@@ -81,6 +84,7 @@ function FavoriteModelPicker({
 				<ProviderList
 					models={models}
 					value={value}
+					returnFocus={returnFocus}
 					onPick={(key) => {
 						if (!sameModel(key, value)) onChange({ ...key, thinking: value?.thinking ?? "medium" });
 						close();
